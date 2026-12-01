@@ -101,6 +101,13 @@ Each PDO Channel has the following configuration flags:
   - convert between different units,
   - take into account transmission parameters like gear reduction or screw lead for motor control.
 
+.. note::
+
+   A channel connects to the :code:`ros2_control` interface its :code:`command_interface` or :code:`state_interface` names.
+   A :code:`remap/<name>` parameter in the :code:`<ec_module>` connects it to another interface instead,
+   for example :code:`<param name="remap/input_1">start_button</param>`,
+   so one slave config describing a terminal type serves every terminal of that type.
+
 Factors read from the drive
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

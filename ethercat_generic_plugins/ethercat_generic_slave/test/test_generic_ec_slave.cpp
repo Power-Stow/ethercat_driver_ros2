@@ -229,6 +229,44 @@ TEST_F(GenericEcSlaveTest, EcWriteRPDODefaultValue)
   ASSERT_EQ(EC_READ_S16(domain_address), -5);
 }
 
+// In test_slave_config, entry 2 is the effort command 0x6071 and entry 8 the effort state 0x6077.
+TEST_F(GenericEcSlaveTest, RemapConnectsAStateChannelToTheRenamedInterface)
+{
+  std::unordered_map<std::string, std::string> slave_parameters;
+  std::vector<double> state_interface = {0, 0};
+  plugin_->state_interface_ptr_ = &state_interface;
+  slave_parameters["remap/effort"] = "torque";
+  slave_parameters["state_interface/torque"] = "1";
+  // Once remapped, the slave config name no longer connects.
+  slave_parameters["state_interface/effort"] = "0";
+  plugin_->parameters_ = slave_parameters;
+  plugin_->setup_from_config(YAML::Load(test_slave_config));
+  plugin_->setup_interface_mapping();
+  ASSERT_EQ(plugin_->pdo_channels_info_[8]->state_interface_index(), 1);
+  uint8_t domain_address[2];
+  EC_WRITE_S16(domain_address, 42);
+  plugin_->processData(8, domain_address);
+  ASSERT_EQ(plugin_->state_interface_ptr_->at(1), 5 * 42 + 15);
+  ASSERT_EQ(plugin_->state_interface_ptr_->at(0), 0);
+}
+
+TEST_F(GenericEcSlaveTest, RemapConnectsACommandChannelToTheRenamedInterface)
+{
+  std::unordered_map<std::string, std::string> slave_parameters;
+  std::vector<double> command_interface = {0, 42};
+  plugin_->command_interface_ptr_ = &command_interface;
+  slave_parameters["remap/effort"] = "torque";
+  slave_parameters["command_interface/torque"] = "1";
+  plugin_->parameters_ = slave_parameters;
+  plugin_->setup_from_config(YAML::Load(test_slave_config));
+  plugin_->setup_interface_mapping();
+  auto channels = plugin_->pdo_channels_info_;
+  ASSERT_EQ(channels[2]->command_interface_index(), 1);
+  uint8_t domain_address[2];
+  plugin_->processData(2, domain_address);
+  ASSERT_EQ(EC_READ_S16(domain_address), 2 * 42 + 10);
+}
+
 // In test_slave_config, entry 0 is the position command 0x607a,
 // and entry 6 the position state 0x6064.
 TEST_F(GenericEcSlaveTest, PositionCommandHoldsTheReadPositionWhileReleased)

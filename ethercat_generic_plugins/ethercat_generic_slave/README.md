@@ -50,6 +50,25 @@ Declare the module inside an `<ec_module>` with `<plugin>ethercat_generic_plugin
 </ec_module>
 ```
 
+A channel connects to the ros2_control interface with the name the slave config gives it.
+A `remap/<slave config interface>` parameter connects it to an interface of another name instead,
+so one slave config describing a terminal type serves every terminal of that type, whatever its channels are wired to:
+
+```xml
+<gpio name="digital_io">
+  <state_interface name="start_button"/>
+  <ec_module name="el1008">
+    <plugin>ethercat_generic_plugins/GenericEcSlave</plugin>
+    <param name="alias">0</param>
+    <param name="position">1</param>
+    <param name="slave_config">beckhoff_el1008.yaml</param>
+    <param name="remap/input_1">start_button</param>
+  </ec_module>
+</gpio>
+```
+
+A remapped channel no longer connects under its slave config name.
+
 ## Configuration
 
 The slave config holds `vendor_id`, `product_id` and optionally `assign_activate`, `sdo`, `sm`, `rpdo` and `tpdo`.
