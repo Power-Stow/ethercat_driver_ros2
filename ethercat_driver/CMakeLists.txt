@@ -180,6 +180,28 @@ if(BUILD_TESTING)
   )
   target_include_directories(test_loader_backed_transmission_coupling PRIVATE ${YAML_CPP_INCLUDE_DIRS})
   target_compile_options(test_loader_backed_transmission_coupling PRIVATE ${YAML_CPP_CFLAGS_OTHER})
+
+  ament_add_gmock(
+    test_ethercat_driver_command_release
+    test/test_ethercat_driver_command_release.cpp)
+  target_include_directories(test_ethercat_driver_command_release PRIVATE include)
+  target_link_libraries(test_ethercat_driver_command_release
+    ${PROJECT_NAME}
+    ${YAML_CPP_LIBRARIES}
+  )
+  ament_target_dependencies(test_ethercat_driver_command_release
+    diagnostic_msgs
+    diagnostic_updater
+    hardware_interface
+    pluginlib
+    rclcpp
+    rclcpp_lifecycle
+    transmission_interface
+    ethercat_interface
+    yaml_cpp_vendor
+  )
+  target_include_directories(test_ethercat_driver_command_release PRIVATE ${YAML_CPP_INCLUDE_DIRS})
+  target_compile_options(test_ethercat_driver_command_release PRIVATE ${YAML_CPP_CFLAGS_OTHER})
 endif()
 
 ## EXPORTS
