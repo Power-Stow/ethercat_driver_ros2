@@ -34,6 +34,8 @@ class FriendGenericEcSlave : public ethercat_generic_plugins::GenericEcSlave
   FRIEND_TEST(GenericEcSlaveTest, EcReadTPDOToStateInterface);
   FRIEND_TEST(GenericEcSlaveTest, EcWriteRPDOFromCommandInterface);
   FRIEND_TEST(GenericEcSlaveTest, EcWriteRPDODefaultValue);
+  FRIEND_TEST(GenericEcSlaveTest, RemapConnectsAStateChannelToTheRenamedInterface);
+  FRIEND_TEST(GenericEcSlaveTest, RemapConnectsACommandChannelToTheRenamedInterface);
   FRIEND_TEST(GenericEcSlaveTest, PositionCommandHoldsTheReadPositionWhileReleased);
   FRIEND_TEST(GenericEcSlaveTest, PositionCommandFallsBackOnTheDefaultWithoutAReading);
   FRIEND_TEST(GenericEcSlaveTest, PositionCommandUsesTheDefaultWithoutAPositionState);
